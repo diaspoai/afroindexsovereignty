@@ -33,13 +33,13 @@
     "date": "2023-02-18",
     "axis": "A",
     "indicator_id": "A4",
-    "title_fr": "Cérémonie de fin d'opérations de Sabre au Camp Bila Zagré",
-    "title_en": "Sabre end-of-operations ceremony at Camp Bila Zagré",
-    "description_fr": "Cérémonie de baisser des couleurs au Camp Bila Zagré (Kamboinsin), présidée par le colonel Adam Néré (BF) et le lieutenant-colonel Louis Lecacheur (FR). Fin officielle des opérations de la Task Force Sabre au Burkina Faso. Quelques dizaines de militaires français restent encore plusieurs semaines. La présence combattante française se termine ici; la base légale (accord de 1961) ne sera dénoncée que le 28 février 2023 (voir BFA/A4/2023).",
-    "description_en": "Flag-lowering ceremony at Camp Bila Zagré (Kamboinsin), presided over by Col. Adam Néré (BF) and Lt.-Col. Louis Lecacheur (FR). Official end of Task Force Sabre operations in Burkina Faso. A few dozen French troops remained for several more weeks. French combat presence ends here; the legal basis (1961 accord) is only denounced on 28 February 2023 (see BFA/A4/2023).",
+    "title_fr": "Retrait des forces françaises (Task Force Sabre) du Burkina Faso",
+    "title_en": "Withdrawal of French forces (Task Force Sabre) from Burkina Faso",
+    "description_fr": "Le 23 janvier 2023, le Burkina Faso demande le départ des troupes françaises « sous un mois »; le retrait de la Task Force Sabre s'achève à la mi-février 2023. La présence combattante française prend fin; la base légale (accord d'assistance militaire de 1961) sera dénoncée le 28 février 2023 (voir BFA/A4/2023).",
+    "description_en": "On 23 January 2023 Burkina Faso demanded the departure of French troops 'within a month'; the Task Force Sabre withdrawal completed in mid-February 2023. French combat presence ends; the legal basis (1961 military-assistance accord) is denounced on 28 February 2023 (see BFA/A4/2023).",
     "direction": "+",
-    "source_url": "https://www.africanews.com/2023/02/20/burkina-announces-french-army-operation-officially-over/",
-    "source_date": "2023-02-20"
+    "source_url": "https://en.wikipedia.org/wiki/Burkina_Faso%E2%80%93France_relations",
+    "source_date": "2026-07-03"
   },
   {
     "id": "bfa-2023-08-07-tax-treaty-termination",
