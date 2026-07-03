@@ -28,9 +28,16 @@ export interface Receipt {
   http_status: number;
   content_sha256: string;
   content_excerpt?: string;
-  wayback_url: string;
-  /** Which URL eval 06 re-fetches to verify content_sha256. Default "live". */
-  verify_via?: "live" | "wayback";
+  /** Absent for verify_via="dataset_extract"; required otherwise. */
+  wayback_url?: string;
+  /** Which artifact eval 06 re-verifies content_sha256 against. Default "live". */
+  verify_via?: "live" | "wayback" | "dataset_extract";
+  /** dataset_extract only: repo-relative path to the committed extract file. */
+  extract_path?: string;
+  /** dataset_extract only: DOI/persistent id of the source dataset. */
+  dataset_doi?: string;
+  /** dataset_extract only: file within the dataset + filter used. */
+  dataset_file?: string;
 }
 
 export interface RealModeInput {

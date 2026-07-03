@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { verifyReceiptAgainstFresh, type FetchedSource, type WaybackProbe } from "./anti-fabrication-verify.ts";
+import { verifyReceiptAgainstFresh, verifyDatasetExtractReceipt, type FetchedSource, type WaybackProbe } from "./anti-fabrication-verify.ts";
 import type { Receipt } from "./realmode-guard.ts";
 
 const HASH_A = "a".repeat(64);
@@ -142,5 +142,69 @@ describe("verifyReceiptAgainstFresh", () => {
     });
     expect(errs.length).toBe(1);
     expect(errs[0]).toContain("content_sha256 drift");
+  });
+});
+
+function dsReceipt(over: Partial<Receipt> = {}): Receipt {
+  return {
+    score_ref: "BFA/A6/1995",
+    source_url: "https://dataverse.harvard.edu/dataset.xhtml?persistentId=doi:10.7910/DVN/LEJUQZ",
+    fetched_at: "2026-07-02T00:00:00Z",
+    http_status: 200,
+    content_sha256: HASH_A,
+    verify_via: "dataset_extract",
+    extract_path: "evidence/abc1234/BFA-A6-1995.extract.tsv",
+    dataset_doi: "10.7910/DVN/LEJUQZ",
+    dataset_file: "AgreementScoresAll_Jun2024.csv (fileId 10295876); ccode1=220,ccode2=439,year=1995",
+    ...over,
+  };
+}
+
+describe("verifyDatasetExtractReceipt", () => {
+  it("returns [] when the committed extract hash matches", () => {
+    expect(verifyDatasetExtractReceipt({
+      receipt: dsReceipt(), extract_exists: true, extract_sha256: HASH_A,
+    })).toEqual([]);
+  });
+
+  it("flags extract hash drift (committed extract changed)", () => {
+    const errs = verifyDatasetExtractReceipt({
+      receipt: dsReceipt({ content_sha256: HASH_A }), extract_exists: true, extract_sha256: HASH_B,
+    });
+    expect(errs.length).toBe(1);
+    expect(errs[0]).toContain("extract content_sha256 drift");
+    expect(errs[0]).toContain("BFA/A6/1995");
+  });
+
+  it("flags a missing extract file", () => {
+    const errs = verifyDatasetExtractReceipt({
+      receipt: dsReceipt(), extract_exists: false, extract_sha256: "",
+    });
+    expect(errs.length).toBe(1);
+    expect(errs[0]).toContain("extract file missing");
+  });
+
+  it("flags a receipt with no extract_path", () => {
+    const errs = verifyDatasetExtractReceipt({
+      receipt: dsReceipt({ extract_path: undefined }), extract_exists: false, extract_sha256: "",
+    });
+    expect(errs.length).toBe(1);
+    expect(errs[0]).toContain("no extract_path");
+  });
+
+  it("flags a receipt with no dataset_doi", () => {
+    const errs = verifyDatasetExtractReceipt({
+      receipt: dsReceipt({ dataset_doi: undefined }), extract_exists: true, extract_sha256: HASH_A,
+    });
+    expect(errs.some((e) => e.includes("no dataset_doi"))).toBe(true);
+  });
+
+  it("does no network I/O — verification is purely local (offline, deterministic)", () => {
+    // Same inputs → same result, no fetch involved. This is the whole point:
+    // dataset_extract receipts never flake in CI.
+    const a = verifyDatasetExtractReceipt({ receipt: dsReceipt(), extract_exists: true, extract_sha256: HASH_A });
+    const b = verifyDatasetExtractReceipt({ receipt: dsReceipt(), extract_exists: true, extract_sha256: HASH_A });
+    expect(a).toEqual(b);
+    expect(a).toEqual([]);
   });
 });

@@ -2,8 +2,9 @@ import { describe, it, expect } from "vitest";
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { loadCountries, loadMethodology, loadScoresFor, REPO_ROOT } from "../scripts/lib/io.ts";
+import { createHash } from "node:crypto";
 import { loadReceipts } from "../scripts/lib/receipts.ts";
-import { verifyReceiptAgainstFresh } from "../scripts/lib/anti-fabrication-verify.ts";
+import { verifyReceiptAgainstFresh, verifyDatasetExtractReceipt } from "../scripts/lib/anti-fabrication-verify.ts";
 import { freshFetch, waybackProbe } from "../scripts/lib/fetcher.ts";
 
 /**
@@ -45,8 +46,15 @@ describe("eval 06: anti-fabrication", () => {
       const files = readdirSync(dir).filter((f) => f.endsWith(".json"));
       for (const f of files) {
         const r = JSON.parse(readFileSync(join(dir, f), "utf-8"));
-        for (const k of ["score_ref","source_url","fetched_at","http_status","content_sha256","wayback_url"]) {
+        for (const k of ["score_ref","source_url","fetched_at","http_status","content_sha256"]) {
           expect(r[k], `${sha}/${f} missing ${k}`).toBeDefined();
+        }
+        if (r.verify_via === "dataset_extract") {
+          for (const k of ["extract_path","dataset_doi","dataset_file"]) {
+            expect(r[k], `${sha}/${f} (dataset_extract) missing ${k}`).toBeDefined();
+          }
+        } else {
+          expect(r.wayback_url, `${sha}/${f} missing wayback_url`).toBeDefined();
         }
       }
     }
@@ -88,11 +96,25 @@ describe("eval 06: anti-fabrication", () => {
     const verifications = await Promise.all(
       receipts.map(async (receipt) => {
         const via = receipt.verify_via ?? "live";
+        if (via === "dataset_extract") {
+          // Offline, deterministic: hash the committed extract file and
+          // compare to the receipt. No network — never flakes in CI.
+          const rel = receipt.extract_path ?? "";
+          const abs = join(REPO_ROOT, rel);
+          let extract_exists = false;
+          let extract_sha256 = "";
+          if (rel && existsSync(abs)) {
+            extract_exists = true;
+            extract_sha256 = createHash("sha256").update(readFileSync(abs)).digest("hex");
+          }
+          return verifyDatasetExtractReceipt({ receipt, extract_exists, extract_sha256 });
+        }
+        const wb = receipt.wayback_url ?? "";
         if (via === "wayback") {
-          const fresh_fetch = await freshFetch(receipt.wayback_url);
+          const fresh_fetch = await freshFetch(wb);
           // Synthesize a successful wayback_probe — the fetch already proves it resolves
           const wayback_probe = {
-            wayback_url: receipt.wayback_url,
+            wayback_url: wb,
             http_status: fresh_fetch.http_status,
             ...(fresh_fetch.fetch_error ? { probe_error: fresh_fetch.fetch_error } : {}),
           };
@@ -100,7 +122,7 @@ describe("eval 06: anti-fabrication", () => {
         }
         const [fresh_fetch, wayback_probe] = await Promise.all([
           freshFetch(receipt.source_url),
-          waybackProbe(receipt.wayback_url),
+          waybackProbe(wb),
         ]);
         return verifyReceiptAgainstFresh({ receipt, fresh_fetch, wayback_probe });
       }),

@@ -69,6 +69,37 @@ The tool:
 The receipt is what the real-mode anti-fabrication eval (06) verifies on
 every PR. **No receipt → no merge in real mode.**
 
+#### Three verification modes (`--verify-via`)
+
+Pick by how the source exposes the value (see ADRs 0006, 0007):
+
+- **`live`** (default) — eval 06 re-fetches `source_url` and hashes it.
+  For stable pages: gov PDFs, official statements at fixed URLs.
+- **`wayback`** — eval 06 hashes the immutable Wayback snapshot instead.
+  For mutable small pages: Wikipedia, news, blogs. Capture stability-probes
+  the snapshot N times and refuses to write if it isn't byte-stable.
+- **`dataset_extract`** — for values that live only inside large DOI-frozen
+  datasets (UN Comtrade bulk, Voeten UN-voting, World Bank / IMF / SIPRI /
+  FAO) with no small byte-stable page. You supply the exact rows you used;
+  capture commits them next to the receipt and hashes **that file**. eval 06
+  verifies offline (no network → never flakes). Example:
+
+  ```bash
+  # extract.tsv holds the exact source rows, e.g. the France–BFA voting row
+  npm run research:capture -- \
+    --score-ref BFA/A6/1995 \
+    --url "https://dataverse.harvard.edu/dataset.xhtml?persistentId=doi:10.7910/DVN/LEJUQZ" \
+    --verify-via dataset-extract \
+    --extract-file extract.tsv \
+    --dataset-doi 10.7910/DVN/LEJUQZ \
+    --dataset-file "AgreementScoresAll_Jun2024.csv (fileId 10295876); ccode1=220,ccode2=439,year=1995" \
+    --excerpt "ccode1=220 ccode2=439 year=1995 agree=0.651315789"
+  ```
+
+  Writes both `evidence/<sha>/BFA-A6-1995.json` and the committed
+  `evidence/<sha>/BFA-A6-1995.extract.tsv`. The extract must be a faithful
+  copy of the cited dataset rows — reviewers check it against the DOI.
+
 ### 4. Run the local gate
 
 ```bash
@@ -102,7 +133,7 @@ edit in `data/methodology.json`.
 |---|---|---|
 | `research:init-country` | `data/countries.json`, `data/scores/<ISO3>.json` (empty) | Refuses if country exists |
 | `research:add-score` | `data/scores/<ISO3>.json` (appends sorted) | Refuses if (country, indicator, year) exists |
-| `research:capture` | `evidence/<sha>/<ISO3>-<indicator>-<year>.json` | Refuses if file exists |
+| `research:capture` | `evidence/<sha>/<ISO3>-<indicator>-<year>.json` (+ `.extract.<ext>` for `dataset_extract`) | Refuses if file exists |
 
 All three support `--dry-run` to print what would be written without
 touching disk. Use `--help` for full flag listing.

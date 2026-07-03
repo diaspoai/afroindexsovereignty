@@ -5,7 +5,7 @@
   "description": "Evidence receipt produced by the source-verification skill / tools/research/capture.ts. One file per changed Score (or Event) lives at evidence/<git-short-sha>/<ISO3>-<indicator>-<year>.json (or event-<event-id>.json). Required in mode=real; ignored in mode=dummy. The receipt is the trajectory-eval (06) artifact — without it the score is unverified.",
   "type": "object",
   "additionalProperties": false,
-  "required": ["score_ref", "source_url", "fetched_at", "http_status", "content_sha256", "wayback_url"],
+  "required": ["score_ref", "source_url", "fetched_at", "http_status", "content_sha256"],
   "properties": {
     "score_ref": {
       "type": "string",
@@ -14,13 +14,40 @@
     },
     "source_url": { "type": "string", "format": "uri", "minLength": 1 },
     "fetched_at": { "type": "string", "format": "date-time" },
-    "http_status": { "type": "integer", "minimum": 100, "maximum": 599 },
+    "http_status": { "type": "integer", "minimum": 0, "maximum": 599 },
     "content_sha256": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
     "content_excerpt": { "type": "string" },
     "wayback_url": { "type": "string", "format": "uri", "pattern": "^https://web\\.archive\\.org/" },
     "verify_via": {
-      "enum": ["live", "wayback"],
-      "description": "Which URL eval 06 should re-fetch and re-hash to verify content_sha256. Default 'live' (the original source_url). Use 'wayback' for known-mutable sources (Wikipedia, news, social) where the live URL's hash changes frequently. With 'wayback', the receipt's content_sha256 reflects the immutable snapshot at wayback_url — verification is stable forever. See docs/decisions/0006-receipts-may-verify-via-wayback.md."
+      "enum": ["live", "wayback", "dataset_extract"],
+      "description": "Which artifact eval 06 re-verifies content_sha256 against. 'live' = re-fetch source_url. 'wayback' = re-fetch the immutable wayback_url snapshot (for mutable web sources: news, Wikipedia). 'dataset_extract' = hash a committed extract file (extract_path) holding the exact rows used, for values that live only inside large DOI-frozen datasets (UN Comtrade bulk, Voeten UN-voting, World Bank/IMF/SIPRI) that cannot be byte-hashed as a web page. See docs/decisions/0006 and 0007."
+    },
+    "extract_path": {
+      "type": "string",
+      "pattern": "^evidence/",
+      "description": "dataset_extract only: repo-relative path to the committed extract file holding the exact source rows used. content_sha256 is the sha256 of THIS file. Committed alongside the receipt so verification is deterministic and offline."
+    },
+    "dataset_doi": {
+      "type": "string",
+      "description": "dataset_extract only: the DOI (or other persistent identifier) of the source dataset the extract was pulled from, e.g. 10.7910/DVN/LEJUQZ."
+    },
+    "dataset_file": {
+      "type": "string",
+      "description": "dataset_extract only: the specific file within the dataset (name + id) and the filter used, e.g. 'AgreementScoresAll_Jun2024.csv (fileId 10295876); rows where ccode1=220,ccode2=439'."
     }
-  }
+  },
+  "allOf": [
+    {
+      "if": {
+        "required": ["verify_via"],
+        "properties": { "verify_via": { "const": "dataset_extract" } }
+      },
+      "then": {
+        "required": ["extract_path", "dataset_doi", "dataset_file"]
+      },
+      "else": {
+        "required": ["wayback_url"]
+      }
+    }
+  ]
 }
