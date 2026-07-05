@@ -1263,18 +1263,17 @@
     "country": "BFA",
     "axis": "A",
     "year": 1995,
-    "axis_score": 36.33,
-    "coverage": 0.8462,
+    "axis_score": 36.18,
+    "coverage": 1,
     "contributing_indicators": [
       "A1",
       "A2",
+      "A3",
       "A4",
       "A5",
       "A6"
     ],
-    "missing_indicators": [
-      "A3"
-    ],
+    "missing_indicators": [],
     "below_coverage_threshold": false,
     "is_baseline_year": false
   },
@@ -1623,17 +1622,17 @@
     "country": "BFA",
     "axis": "A",
     "year": 2005,
-    "axis_score": 33.87,
-    "coverage": 0.6923,
+    "axis_score": 40.9,
+    "coverage": 0.8462,
     "contributing_indicators": [
       "A1",
+      "A3",
       "A4",
       "A5",
       "A6"
     ],
     "missing_indicators": [
-      "A2",
-      "A3"
+      "A2"
     ],
     "below_coverage_threshold": false,
     "is_baseline_year": false
@@ -1983,17 +1982,17 @@
     "country": "BFA",
     "axis": "A",
     "year": 2015,
-    "axis_score": 25.36,
-    "coverage": 0.6923,
+    "axis_score": 31.2,
+    "coverage": 0.8462,
     "contributing_indicators": [
       "A1",
+      "A3",
       "A4",
       "A5",
       "A6"
     ],
     "missing_indicators": [
-      "A2",
-      "A3"
+      "A2"
     ],
     "below_coverage_threshold": false,
     "is_baseline_year": false
@@ -2163,17 +2162,17 @@
     "country": "BFA",
     "axis": "A",
     "year": 2020,
-    "axis_score": 29.88,
-    "coverage": 0.6923,
+    "axis_score": 32.37,
+    "coverage": 0.8462,
     "contributing_indicators": [
       "A1",
+      "A3",
       "A4",
       "A5",
       "A6"
     ],
     "missing_indicators": [
-      "A2",
-      "A3"
+      "A2"
     ],
     "below_coverage_threshold": false,
     "is_baseline_year": false
@@ -2271,17 +2270,17 @@
     "country": "BFA",
     "axis": "A",
     "year": 2023,
-    "axis_score": 62.75,
-    "coverage": 0.6923,
+    "axis_score": 60.39,
+    "coverage": 0.8462,
     "contributing_indicators": [
       "A1",
+      "A3",
       "A4",
       "A5",
       "A6"
     ],
     "missing_indicators": [
-      "A2",
-      "A3"
+      "A2"
     ],
     "below_coverage_threshold": false,
     "is_baseline_year": false

@@ -1,0 +1,12 @@
+{
+  "score_ref": "BFA/A3/2020",
+  "source_url": "https://api.worldbank.org/v2/sources/6/country/BFA/series/DT.DOD.BLAT.CD/counterpart-area/004/time/all?format=json",
+  "fetched_at": "2026-07-05T14:57:59Z",
+  "http_status": 200,
+  "content_sha256": "07702129b5be8ce494e603ee98a7899e4dff011b1d4a4d21ed26fc307a2cebb3",
+  "content_excerpt": "aid_share=20.0662% (OECD DAC2A), debt_share=36.3556% (WB IDS); A3_raw=mean=28.2111",
+  "verify_via": "dataset_extract",
+  "extract_path": "evidence/dd42050/BFA-A3-2020.extract.txt",
+  "dataset_doi": "World Bank IDS (source 6, series DT.DOD.BLAT.CD) + OECD DAC2A (dataflow OECD.DCD.FSD,DSD_DAC2@DF_DAC2A, measure 206)",
+  "dataset_file": "aid: OECD DAC2A FRA.BFA.206.USD.Q vs DAC.BFA.206.USD.Q; debt: WB IDS DT.DOD.BLAT.CD counterpart-area 004 (France) vs WLD (total bilateral); year 2020"
+}
