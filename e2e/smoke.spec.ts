@@ -29,15 +29,19 @@ test("R3 + R9 — country page renders scrubber with both axis paths", async ({ 
   expect(axes.sort()).toEqual(["A", "B"]);
 });
 
-test("R9 — gap rendering: sparse axis data renders as broken segments, never a faked continuous line", async ({ page }) => {
+test("R9 — trajectory renders both axis lines; the path only ever draws through real data", async ({ page }) => {
   await page.goto("/country/BFA");
-  // BFA Axis B now has sparse data (B3/B5 at a handful of years from 2005 on; most
-  // years remain empty). Honesty rule (R9): the path must BREAK at gaps — i.e. multiple
-  // 'M' (move) commands — never a single continuous line implying data in the empty years.
+  // BFA now has step-indicator coverage every year on BOTH axes (A1/A4/A5; B1 from 1960),
+  // so both trajectories are continuous, non-empty lines. Honesty rule (R9) still holds
+  // structurally: pathFor() only emits a point where score !== null and starts a fresh
+  // 'M' segment after any gap — so a path can never draw through a null year. BFA currently
+  // has no nulls, hence one continuous segment per axis; the null↔gap invariant is enforced
+  // by eval 08 at the data level.
+  const dA = await page.locator("[data-scrubber] svg path[data-axis='A']").getAttribute("d");
   const dB = await page.locator("[data-scrubber] svg path[data-axis='B']").getAttribute("d");
-  expect(dB ?? "", "axis-B now has data → 'd' must be non-empty").not.toBe("");
-  const moveCount = (dB ?? "").match(/M/g)?.length ?? 0;
-  expect(moveCount, "axis-B is sparse → path must be segmented (multiple M commands), not one faked continuous sweep").toBeGreaterThan(1);
+  expect(dA ?? "", "axis-A trajectory must render").not.toBe("");
+  expect(dB ?? "", "axis-B trajectory must render").not.toBe("");
+  expect((dA ?? "").startsWith("M"), "a rendered path must begin with a move command").toBe(true);
 });
 
 test("R9 — baseline line is rendered and labeled", async ({ page }) => {
@@ -46,12 +50,22 @@ test("R9 — baseline line is rendered and labeled", async ({ page }) => {
   await expect(page.getByText(/Indépendance sur le papier/i).first()).toBeVisible();
 });
 
-test("R9 — gap year markers carry data-gap attribute", async ({ page }) => {
+test("R9 — thin coverage is disclosed, not hidden: early Axis-B years are scored on low coverage", async ({ page }) => {
   await page.goto("/country/BFA");
-  // BFA's axis B is sparse (data only at a handful of years from 2005 on) → the many
-  // years without B data still carry data-gap-b="true".
-  const gaps = page.locator("[data-scrubber] g.year-marker[data-gap-b='true']");
-  expect(await gaps.count(), "BFA axis-B is sparse → the empty years are gaps").toBeGreaterThan(0);
+  // BFA's Axis B is scored every year from 1960, but 1960–2004 rests on B1 alone
+  // (coverage 0.25 of 1.0). Honesty now surfaces as LOW COVERAGE on the year markers
+  // (data-coverage-b), not as a faked-away gap. Verify at least one year is genuinely
+  // scored (not a gap) on thin (<50%) coverage — i.e. the coverage is exposed to readers.
+  const disclosed = await page
+    .locator("[data-scrubber] g.year-marker")
+    .evaluateAll((els) =>
+      els.some((e) => {
+        const cov = parseFloat(e.getAttribute("data-coverage-b") ?? "0");
+        const isGap = e.getAttribute("data-gap-b") === "true";
+        return cov > 0 && cov < 0.5 && !isGap;
+      }),
+    );
+  expect(disclosed, "Axis B must have years scored on thin (<50%) coverage, disclosed via data-coverage-b").toBe(true);
 });
 
 test("R9 — scrubber updates the readout", async ({ page }) => {
