@@ -1,0 +1,22 @@
+# BFA A3 2005 — French financial dependence
+# A3_raw = mean(aid_share, debt_share). 3rd spec component (French ownership of
+# strategic assets) omitted: no annual series, French footprint near-zero
+# (gold sector non-French; utilities state-owned; telecom mostly Moroccan) —
+# documented qualitatively, NOT numbered. Its inclusion would lower the value.
+#
+# Component 1 — French aid share
+#   Source: OECD DAC2A, dataflow OECD.DCD.FSD,DSD_DAC2@DF_DAC2A, measure 206
+#           (ODA disbursements), constant USD millions
+#   France->BFA  (key FRA.BFA.206.USD.Q), 2005: 92.869262 USD million
+#   all-DAC->BFA (key DAC.BFA.206.USD.Q), 2005: 431.652868 USD million
+#   aid_share = 92.869262 / 431.652868 = 21.5148%
+#
+# Component 2 — French debt share
+#   Source: World Bank International Debt Statistics, source 6,
+#           series DT.DOD.BLAT.CD (PPG bilateral, DOD, current US$)
+#   France          (counterpart-area 004), 2005: 10743527.9 USD
+#   total bilateral (counterpart-area WLD), 2005: 179981453.6 USD
+#   debt_share = 10743527.9 / 179981453.6 = 5.9692%
+#
+# A3_raw = mean(21.5148, 5.9692) = 13.7420
+# normalized_score (anchor linear, raw_at_100=0 raw_at_0=50) = 100 - 2*raw = 72.5160
