@@ -29,12 +29,15 @@ test("R3 + R9 — country page renders scrubber with both axis paths", async ({ 
   expect(axes.sort()).toEqual(["A", "B"]);
 });
 
-test("R9 — gap rendering: axes with no data render with NO line, not a faked one", async ({ page }) => {
+test("R9 — gap rendering: sparse axis data renders as broken segments, never a faked continuous line", async ({ page }) => {
   await page.goto("/country/BFA");
-  // BFA currently has only A1 scores → Axis B has zero data → path 'd' must be empty
-  // (no M commands at all). Honesty rule: never draw a line where there's no data.
+  // BFA Axis B now has sparse data (B3/B5 at a handful of years from 2005 on; most
+  // years remain empty). Honesty rule (R9): the path must BREAK at gaps — i.e. multiple
+  // 'M' (move) commands — never a single continuous line implying data in the empty years.
   const dB = await page.locator("[data-scrubber] svg path[data-axis='B']").getAttribute("d");
-  expect(dB ?? "", "axis-B has no data → 'd' attribute must be empty").toBe("");
+  expect(dB ?? "", "axis-B now has data → 'd' must be non-empty").not.toBe("");
+  const moveCount = (dB ?? "").match(/M/g)?.length ?? 0;
+  expect(moveCount, "axis-B is sparse → path must be segmented (multiple M commands), not one faked continuous sweep").toBeGreaterThan(1);
 });
 
 test("R9 — baseline line is rendered and labeled", async ({ page }) => {
@@ -45,9 +48,10 @@ test("R9 — baseline line is rendered and labeled", async ({ page }) => {
 
 test("R9 — gap year markers carry data-gap attribute", async ({ page }) => {
   await page.goto("/country/BFA");
-  // BFA's axis B has no data → every year-marker carries data-gap-b="true"
+  // BFA's axis B is sparse (data only at a handful of years from 2005 on) → the many
+  // years without B data still carry data-gap-b="true".
   const gaps = page.locator("[data-scrubber] g.year-marker[data-gap-b='true']");
-  expect(await gaps.count(), "BFA axis-B has no data → every year is a gap").toBeGreaterThan(0);
+  expect(await gaps.count(), "BFA axis-B is sparse → the empty years are gaps").toBeGreaterThan(0);
 });
 
 test("R9 — scrubber updates the readout", async ({ page }) => {
