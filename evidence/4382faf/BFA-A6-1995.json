@@ -1,0 +1,12 @@
+{
+  "score_ref": "BFA/A6/1995",
+  "source_url": "https://dataverse.harvard.edu/dataset.xhtml?persistentId=doi:10.7910/DVN/LEJUQZ",
+  "fetched_at": "2026-07-05T13:22:59Z",
+  "http_status": 202,
+  "content_sha256": "193b778941b8d281d768cf91291b6b746df40ffbe3464ba6d0e8cdabef5f7662",
+  "content_excerpt": "ccode1=220 (France), ccode2=439 (Burkina Faso), year=1995, agree=0.651315789473684 → raw_value = agree×100",
+  "verify_via": "dataset_extract",
+  "extract_path": "evidence/4382faf/BFA-A6-1995.extract.csv",
+  "dataset_doi": "10.7910/DVN/LEJUQZ",
+  "dataset_file": "AgreementScoresAll_Jun2024.csv (fileId 10295876); row where ccode1=220 (France), ccode2=439 (Burkina Faso), year=1995"
+}
