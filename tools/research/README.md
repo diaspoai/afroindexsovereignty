@@ -44,7 +44,11 @@ The tool:
   `history_mode` (no kind-mismatch surprises)
 - Validates year ≥ `max(independence_year, earliest_sourced_year)` (A8.1)
 - Refuses to overwrite an existing `(country, indicator, year)` record
-- Refuses INTERP records without `--review-log-id`
+- Refuses INTERP records without `--review-log-id`. For INTERP indicators
+  (B2, B4) the `review_log_id` must resolve to a non-empty
+  `evidence/review-log/<id>.md` (one per country+indicator, e.g. `BFA-B2.md`)
+  or `validate` fails — see [ADR 0008](../../docs/decisions/0008-interp-review-logs.md)
+  and [`../../evidence/review-log/README.md`](../../evidence/review-log/README.md).
 
 For step indicators (A1, A4, A5, B1), the value of `--year` becomes
 `effective_year`.
