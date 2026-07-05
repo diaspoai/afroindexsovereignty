@@ -1641,17 +1641,18 @@
     "country": "BFA",
     "axis": "B",
     "year": 2005,
-    "axis_score": null,
-    "coverage": 0,
-    "contributing_indicators": [],
+    "axis_score": 46.3,
+    "coverage": 0.5,
+    "contributing_indicators": [
+      "B3",
+      "B5"
+    ],
     "missing_indicators": [
       "B1",
       "B2",
-      "B3",
-      "B4",
-      "B5"
+      "B4"
     ],
-    "below_coverage_threshold": true,
+    "below_coverage_threshold": false,
     "is_baseline_year": false
   },
   {
@@ -2001,17 +2002,18 @@
     "country": "BFA",
     "axis": "B",
     "year": 2015,
-    "axis_score": null,
-    "coverage": 0,
-    "contributing_indicators": [],
+    "axis_score": 41.95,
+    "coverage": 0.5,
+    "contributing_indicators": [
+      "B3",
+      "B5"
+    ],
     "missing_indicators": [
       "B1",
       "B2",
-      "B3",
-      "B4",
-      "B5"
+      "B4"
     ],
-    "below_coverage_threshold": true,
+    "below_coverage_threshold": false,
     "is_baseline_year": false
   },
   {
@@ -2181,17 +2183,18 @@
     "country": "BFA",
     "axis": "B",
     "year": 2020,
-    "axis_score": null,
-    "coverage": 0,
-    "contributing_indicators": [],
+    "axis_score": 42.25,
+    "coverage": 0.5,
+    "contributing_indicators": [
+      "B3",
+      "B5"
+    ],
     "missing_indicators": [
       "B1",
       "B2",
-      "B3",
-      "B4",
-      "B5"
+      "B4"
     ],
-    "below_coverage_threshold": true,
+    "below_coverage_threshold": false,
     "is_baseline_year": false
   },
   {
@@ -2253,17 +2256,18 @@
     "country": "BFA",
     "axis": "B",
     "year": 2022,
-    "axis_score": null,
-    "coverage": 0,
-    "contributing_indicators": [],
+    "axis_score": 79.5,
+    "coverage": 0.25,
+    "contributing_indicators": [
+      "B5"
+    ],
     "missing_indicators": [
       "B1",
       "B2",
       "B3",
-      "B4",
-      "B5"
+      "B4"
     ],
-    "below_coverage_threshold": true,
+    "below_coverage_threshold": false,
     "is_baseline_year": false
   },
   {
@@ -2289,17 +2293,18 @@
     "country": "BFA",
     "axis": "B",
     "year": 2023,
-    "axis_score": null,
-    "coverage": 0,
-    "contributing_indicators": [],
+    "axis_score": 27.01,
+    "coverage": 0.25,
+    "contributing_indicators": [
+      "B3"
+    ],
     "missing_indicators": [
       "B1",
       "B2",
-      "B3",
       "B4",
       "B5"
     ],
-    "below_coverage_threshold": true,
+    "below_coverage_threshold": false,
     "is_baseline_year": false
   },
   {
