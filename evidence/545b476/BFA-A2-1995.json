@@ -1,0 +1,10 @@
+{
+  "score_ref": "BFA/A2/1995",
+  "source_url": "https://comtradeapi.un.org/public/v1/preview/C/A/HS?reporterCode=854&period=1995&partnerCode=251&flowCode=M,X&cmdCode=TOTAL",
+  "fetched_at": "2026-07-02T11:21:46Z",
+  "http_status": 200,
+  "content_sha256": "afb9fc29e8b71aa080181fe4a5b5439a780d63e1ec02e5cdffe2795eb628a911",
+  "content_excerpt": "BFA reporter 1995: imports from France (partner 251) + exports to France, TOTAL commodity. Used with World (partner 0) denominator to compute 22.03%.",
+  "wayback_url": "https://web.archive.org/web/20260702112101id_/https://comtradeapi.un.org/public/v1/preview/C/A/HS?reporterCode=854&period=1995&partnerCode=251&flowCode=M,X&cmdCode=TOTAL",
+  "verify_via": "wayback"
+}
