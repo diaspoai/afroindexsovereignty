@@ -21,8 +21,9 @@
  *   --excerpt "<text>"   verbatim source excerpt supporting the raw_value
  *   --dry-run            print what would be written, don't write
  */
-import { writeFileSync, mkdirSync, existsSync } from "node:fs";
-import { join } from "node:path";
+import { writeFileSync, mkdirSync, existsSync, readFileSync, copyFileSync } from "node:fs";
+import { join, extname } from "node:path";
+import { createHash } from "node:crypto";
 import { freshFetch } from "../../scripts/lib/fetcher.ts";
 import { REPO_ROOT } from "../../scripts/lib/io.ts";
 import { probeWaybackStable } from "../../scripts/lib/wayback-stability.ts";
@@ -36,11 +37,14 @@ interface Args {
   "verify-via"?: string;
   "stability-probes"?: string;
   "stability-delay-ms"?: string;
+  "extract-file"?: string;
+  "dataset-doi"?: string;
+  "dataset-file"?: string;
   "dry-run"?: boolean;
 }
 
 const args = parseArgs<Args>({
-  usage: "Usage: npm run research:capture -- --score-ref <ref> --url <url> [--excerpt <text>] [--sha-dir <sha>] [--verify-via live|wayback] [--stability-probes N] [--stability-delay-ms N] [--dry-run]",
+  usage: "Usage: npm run research:capture -- --score-ref <ref> --url <url> [--excerpt <text>] [--sha-dir <sha>] [--verify-via live|wayback|dataset-extract] [--stability-probes N] [--stability-delay-ms N] [--extract-file <path> --dataset-doi <doi> --dataset-file <desc>] [--dry-run]",
   schema: {
     "score-ref":          { type: "string", required: true },
     "url":                { type: "string", required: true },
@@ -49,6 +53,9 @@ const args = parseArgs<Args>({
     "verify-via":         { type: "string" },
     "stability-probes":   { type: "string" },
     "stability-delay-ms": { type: "string" },
+    "extract-file":       { type: "string" },
+    "dataset-doi":        { type: "string" },
+    "dataset-file":       { type: "string" },
     "dry-run":            { type: "boolean" },
   },
 });
@@ -56,9 +63,10 @@ const args = parseArgs<Args>({
 const STABILITY_PROBES = Math.max(1, parseInt(args["stability-probes"] ?? "3", 10));
 const STABILITY_DELAY_MS = Math.max(0, parseInt(args["stability-delay-ms"] ?? "2000", 10));
 
-const verifyVia = (args["verify-via"] ?? "live") as "live" | "wayback";
-if (verifyVia !== "live" && verifyVia !== "wayback") {
-  die(`--verify-via must be "live" or "wayback" (got "${verifyVia}")`);
+// Accept hyphen (CLI) or underscore; normalize to the receipt's verify_via value.
+const verifyVia = (args["verify-via"] ?? "live").replace(/-/g, "_") as "live" | "wayback" | "dataset_extract";
+if (!["live", "wayback", "dataset_extract"].includes(verifyVia)) {
+  die(`--verify-via must be "live", "wayback", or "dataset-extract" (got "${args["verify-via"]}")`);
 }
 
 // score_ref pattern: ISO3/IND/YEAR OR event/<slug>
@@ -79,6 +87,71 @@ if (m1) {
 const sha = args["sha-dir"] ?? gitShortSha();
 const dir = join(REPO_ROOT, "evidence", sha);
 const outPath = join(dir, filename);
+const base = filename.replace(/\.json$/, "");
+
+// ── dataset_extract mode ─────────────────────────────────────────────
+// For values that live only inside large DOI-frozen datasets (UN Comtrade
+// bulk, Voeten UN-voting, World Bank/IMF/SIPRI) that cannot be byte-hashed
+// as a small web page. The researcher supplies --extract-file holding the
+// exact rows used; we commit it next to the receipt and hash THAT file.
+// Verification (eval 06) is then deterministic + offline — no Wayback.
+if (verifyVia === "dataset_extract") {
+  const extractFile = args["extract-file"];
+  if (!extractFile) die("--verify-via dataset-extract requires --extract-file <path> (the exact source rows used)");
+  if (!args["dataset-doi"]) die("--verify-via dataset-extract requires --dataset-doi <doi>");
+  if (!args["dataset-file"]) die("--verify-via dataset-extract requires --dataset-file <name+filter>");
+  if (!existsSync(extractFile)) die(`extract file not found: ${extractFile}`);
+
+  const extractBytes = readFileSync(extractFile);
+  if (extractBytes.length === 0) die(`extract file is empty: ${extractFile} — it must hold the actual source rows`);
+  const extractSha = createHash("sha256").update(extractBytes).digest("hex");
+  const ext = extname(extractFile) || ".txt";
+  const extractName = `${base}.extract${ext}`;
+  const extractRel = `evidence/${sha}/${extractName}`;
+  const extractDest = join(dir, extractName);
+
+  // Best-effort: confirm the dataset source_url resolves now (records a real
+  // http_status). Verification does NOT depend on this — the committed
+  // extract is the source of truth — so a non-2xx here only warns.
+  ok(`capture: confirming dataset source resolves ${args.url}`);
+  const live = await freshFetch(args.url);
+  const status = live.fetch_error ? 0 : live.http_status;
+  if (live.fetch_error || live.http_status < 200 || live.http_status >= 400) {
+    console.warn(`capture: warning — dataset source_url did not cleanly resolve (status ${status}${live.fetch_error ? ", " + live.fetch_error : ""}); receipt still valid (verified against committed extract).`);
+  } else {
+    ok(`capture: source HTTP ${status}`);
+  }
+  ok(`capture: extract ${extractRel} · sha256 ${extractSha.slice(0, 12)}… (${extractBytes.length} bytes)`);
+
+  const dsReceipt = {
+    score_ref: args["score-ref"],
+    source_url: args.url,
+    fetched_at: new Date().toISOString().replace(/\.\d{3}Z$/, "Z"),
+    http_status: status,
+    content_sha256: extractSha,
+    ...(args.excerpt ? { content_excerpt: args.excerpt } : {}),
+    verify_via: "dataset_extract" as const,
+    extract_path: extractRel,
+    dataset_doi: args["dataset-doi"],
+    dataset_file: args["dataset-file"],
+  };
+
+  if (args["dry-run"]) {
+    ok("\n--dry-run — would write:");
+    ok(`  receipt: ${outPath.replace(REPO_ROOT + "/", "")}`);
+    ok(`  extract: ${extractRel} (copied from ${extractFile})`);
+    ok(`  body:\n${JSON.stringify(dsReceipt, null, 2)}`);
+    process.exit(0);
+  }
+
+  if (!existsSync(dir)) mkdirSync(dir, { recursive: true });
+  if (existsSync(outPath)) die(`receipt already exists at ${outPath.replace(REPO_ROOT + "/", "")}; remove it first if intentional`);
+  if (existsSync(extractDest)) die(`extract already exists at ${extractRel}; remove it first if intentional`);
+  copyFileSync(extractFile, extractDest);
+  writeFileSync(outPath, JSON.stringify(dsReceipt, null, 2) + "\n", "utf-8");
+  ok(`\ncapture: wrote ${outPath.replace(REPO_ROOT + "/", "")} + committed extract ${extractRel}`);
+  process.exit(0);
+}
 
 // 1. Always grab the live source first (sanity check that the URL works)
 ok(`capture: fetching ${args.url}`);
