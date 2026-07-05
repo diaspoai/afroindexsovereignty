@@ -1,9 +1,11 @@
 import Ajv2020 from "ajv/dist/2020.js";
 import addFormats from "ajv-formats";
+import { existsSync, statSync } from "node:fs";
+import { join } from "node:path";
 import {
   loadCountries, loadIndicators, loadMethodology, loadEvents,
   loadScoresFor, loadAxisScoresFor, listScoreFiles, listAxisScoreFiles,
-  readSchema,
+  readSchema, REPO_ROOT,
 } from "./lib/io.ts";
 import { normalizeRaw, getYear } from "./lib/normalize-core.ts";
 import { FORBIDDEN_FIELDS } from "./lib/types.ts";
@@ -105,8 +107,21 @@ for (const fileName of listScoreFiles()) {
       fail(`scores/${fileName}: ${ind.id} year ${year} < max(independence ${country.independence_year}, earliest_sourced ${ind.earliest_sourced_year})`);
     }
 
-    if (s.type === "INTERP" && !s.review_log_id) {
-      fail(`scores/${fileName}: INTERP record ${ind.id} year ${year} missing review_log_id`);
+    // INTERP scores are analyst readings — the reasoning must be committed and
+    // resolvable (spec A5: "anchored to sourced evidence"). Every INTERP score
+    // must carry a review_log_id that points to a non-empty review-log markdown
+    // at evidence/review-log/<id>.md. See docs/decisions/0008.
+    if (s.type === "INTERP") {
+      if (!s.review_log_id) {
+        fail(`scores/${fileName}: INTERP record ${ind.id} year ${year} missing review_log_id`);
+      } else {
+        const rlPath = join(REPO_ROOT, "evidence", "review-log", `${s.review_log_id}.md`);
+        if (!existsSync(rlPath)) {
+          fail(`scores/${fileName}: INTERP record ${ind.id} year ${year} review_log_id="${s.review_log_id}" has no review log at evidence/review-log/${s.review_log_id}.md`);
+        } else if (statSync(rlPath).size === 0) {
+          fail(`scores/${fileName}: review log evidence/review-log/${s.review_log_id}.md is empty — it must document the analyst reasoning + sourced evidence`);
+        }
+      }
     }
 
     try {
