@@ -1,0 +1,9 @@
+# BFA B5 2005 — Food self-sufficiency (cereal import dependency ratio)
+# raw = cereal import dependency ratio (percent), FAOSTAT 3-year average
+# Source: FAOSTAT, Suite of Food Security Indicators (domain FS),
+#   item 21035 (Cereal import dependency ratio, percent, 3-year average),
+#   element 6121 (Value), area 233 / M49 '854 (Burkina Faso). Flag E = FAO estimate.
+# Bulk CSV: https://bulks-faostat.fao.org/production/Food_Security_Data_E_All_Data_(Normalized).zip
+#   Filter: Area Code=233, Item Code=21035, Element Code=6121, Year=2004-2006
+# FAOSTAT row -> Year 2004-2006 (center year 2005): Value 7.4 %, Flag E
+# normalized_score = 100 - raw = 92.60   (anchor linear, raw_at_100=0, raw_at_0=100)

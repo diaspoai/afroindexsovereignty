@@ -1,0 +1,10 @@
+# BFA B3 2023 — Fiscal self-direction
+# raw = Net ODA received (%) of central government expense
+#     = aid + concessional-loan share of the government budget
+# Source: World Bank WDI, indicator DT.ODA.ODAT.XP.ZS, country BFA (iso BF)
+# API: https://api.worldbank.org/v2/country/BFA/indicator/DT.ODA.ODAT.XP.ZS?format=json&date=2023
+#   2023: 36.4967074998282 %  (Net ODA, % of central government expense)
+# Note: Net ODA (grants + concessional loans) includes off-budget flows, so this
+#   World-Bank-published ratio can exceed 100% (e.g. 2005). It is the canonical
+#   aid-vs-budget dependence ratio, not a bounded share.
+# normalized_score = clamp(100 - 2*raw, 0, 100) = 27.01

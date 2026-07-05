@@ -1,0 +1,12 @@
+{
+  "score_ref": "BFA/B5/2015",
+  "source_url": "https://bulks-faostat.fao.org/production/Food_Security_Data_E_All_Data_(Normalized).zip",
+  "fetched_at": "2026-07-05T15:51:55Z",
+  "http_status": 200,
+  "content_sha256": "80176e3d94154b127a33f1062466b440da9893bc25963dfe0eb0023d9c89d591",
+  "content_excerpt": "FAOSTAT cereal import dependency ratio, BFA (area 233), 2014-2016, flag E",
+  "verify_via": "dataset_extract",
+  "extract_path": "evidence/d3f99dc/BFA-B5-2015.extract.txt",
+  "dataset_doi": "FAOSTAT Suite of Food Security Indicators (domain FS); item 21035; element 6121",
+  "dataset_file": "FAOSTAT FS bulk, area 233 (BFA), item 21035 (cereal import dependency ratio, 3-yr avg), element 6121, period 2014-2016"
+}
