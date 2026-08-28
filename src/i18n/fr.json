@@ -10,7 +10,9 @@
   "baseline_gloss": "Le drapeau hissé en 1960 ne mesure pas la souveraineté substantielle. L'écart est la chose à lire.",
   "coverage": "Couverture",
   "coverage_gloss": "Part des indicateurs avec données sourcées cette année-là.",
-  "gap_legend": "Aucune donnée sourcée — pas de score",
+  "gap_legend": "Trou = aucune donnée sourcée, pas de score",
+  "real_data_badge": "DONNÉES RÉELLES · SOURCÉES",
+  "mode_real": "réel",
   "dummy_banner": "DONNÉES FACTICES — aucune donnée réelle de pays n'est rendue. Schéma v0.3.0.",
   "nav": {
     "map": "Carte",
@@ -33,9 +35,14 @@
   "page": {
     "map_title": "Carte des 12 États",
     "plot_title": "Plan Axe A × Axe B",
+    "plot_kicker": "Deux axes · jamais fusionnés",
+    "plot_caption": "Aucun axe combiné, jamais. La position croise deux scores séparés.",
     "country_title": "Profil pays",
     "events_title": "Journal d'événements",
+    "events_kicker": "Chronologie sourcée",
+    "events_direction_legend": "Effet sur le score : ↑ hausse · ↓ baisse",
     "methodology_title": "Méthodologie v0.3.0",
+    "methodology_kicker": "Règles publiques · v0.3.0",
     "download_title": "Données"
   },
   "landing": {
@@ -72,7 +79,7 @@
     },
     "miniviz": {
       "title": "Sentir l'écart",
-      "subtitle": "Aperçu du mécanisme avec deux pays factices. Aucune donnée réelle.",
+      "subtitle": "{n} des 12 États scorés à ce jour. Chaque point porte une source résolvable ; les trous restent des trous.",
       "explore": "Explorer →"
     },
     "audit": {

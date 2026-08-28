@@ -10,7 +10,9 @@
   "baseline_gloss": "The flag raised in 1960 does not measure substantive sovereignty. The gap is the thing to read.",
   "coverage": "Coverage",
   "coverage_gloss": "Share of indicators with sourced data in that year.",
-  "gap_legend": "No sourced data — no score",
+  "gap_legend": "Gap = no sourced data, no score",
+  "real_data_badge": "REAL DATA · SOURCED",
+  "mode_real": "real",
   "dummy_banner": "DUMMY DATA — no real country data is rendered. Schema v0.3.0.",
   "nav": {
     "map": "Map",
@@ -33,9 +35,14 @@
   "page": {
     "map_title": "Map of the 12 states",
     "plot_title": "Axis A × Axis B plot",
+    "plot_kicker": "Two axes · never fused",
+    "plot_caption": "No combined axis, ever. The position crosses two separate scores.",
     "country_title": "Country profile",
     "events_title": "Event log",
+    "events_kicker": "Sourced chronology",
+    "events_direction_legend": "Effect on the score: ↑ up · ↓ down",
     "methodology_title": "Methodology v0.3.0",
+    "methodology_kicker": "Public rules · v0.3.0",
     "download_title": "Data"
   },
   "landing": {
@@ -72,7 +79,7 @@
     },
     "miniviz": {
       "title": "Feel the gap",
-      "subtitle": "A preview of the mechanism, on two placeholder countries. No real data shown.",
+      "subtitle": "{n} of the 12 states scored so far. Every point carries a resolvable source; gaps stay gaps.",
       "explore": "Explore →"
     },
     "audit": {

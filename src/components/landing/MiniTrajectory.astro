@@ -34,7 +34,6 @@ function pathFor(axis: "axis_a" | "axis_b"): string {
 
 const stepMarkers = traj.years.flatMap((y: any) => y.step_changes.map((s: any) => ({ ...s, year: y.year })));
 const baselineTick = xFor(traj.independence_year);
-const dummyLabel = locale === "fr" ? "DONNÉES FACTICES" : "DUMMY DATA";
 ---
 
 <a
@@ -46,7 +45,7 @@ const dummyLabel = locale === "fr" ? "DONNÉES FACTICES" : "DUMMY DATA";
 >
   <div class="flex items-baseline justify-between gap-3 mb-1">
     <h3 class="font-serif text-base group-hover:text-axisA transition-colors">{name}</h3>
-    <span class="font-mono text-xs text-accent uppercase tracking-widest">{dummyLabel}</span>
+    <span class="font-mono text-xs text-accent uppercase tracking-widest">{t(locale, "real_data_badge")}</span>
   </div>
   <p class="font-mono text-xs text-dim mb-3">
     {iso3} · {traj.independence_year}—{traj.current_year}

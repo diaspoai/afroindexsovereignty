@@ -20,7 +20,7 @@ const traj = getTrajectory(country.iso3);
   <article class="space-y-8 max-w-page mx-auto">
     <header class="space-y-2 border-b border-border pb-6">
       <p class="font-mono text-xs uppercase tracking-[0.25em] text-accent">
-        DUMMY DATA · {country.iso3}
+        {t(locale, "real_data_badge")} · {country.iso3}
       </p>
       <h1 class="font-serif text-2xl">{country.name_en}</h1>
       <p class="text-sm font-mono text-muted">
