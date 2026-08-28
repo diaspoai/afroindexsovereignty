@@ -10,7 +10,7 @@ const m = getMethodology();
 <Base locale={locale} title={t(locale, "page.methodology_title")} pagePath="/methodology">
   <section class="space-y-8 max-w-prose mx-auto">
     <header class="space-y-2">
-      <p class="font-mono text-xs uppercase tracking-[0.25em] text-accent">R6</p>
+      <p class="font-mono text-xs uppercase tracking-[0.25em] text-accent">{t(locale, "page.methodology_kicker")}</p>
       <h1 class="font-serif text-2xl">{t(locale, "page.methodology_title")}</h1>
       <p class="text-sm font-mono text-muted">
         version {m.version} · coverage threshold {Math.round(m.coverage_threshold*100)}% · mode {m.mode}
@@ -66,6 +66,5 @@ const m = getMethodology();
       </div>
     </section>
 
-    <p class="text-xs text-dim font-mono">R6 stub.</p>
   </section>
 </Base>

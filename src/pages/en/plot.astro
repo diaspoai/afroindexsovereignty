@@ -14,7 +14,7 @@ const points = countries.map((c) => {
 <Base locale={locale} title={t(locale, "page.plot_title")} pagePath="/plot">
   <section class="space-y-6 max-w-page mx-auto">
     <header class="space-y-2">
-      <p class="font-mono text-xs uppercase tracking-[0.25em] text-accent">R2</p>
+      <p class="font-mono text-xs uppercase tracking-[0.25em] text-accent">{t(locale, "page.plot_kicker")}</p>
       <h1 class="font-serif text-2xl">{t(locale, "page.plot_title")}</h1>
       <p class="text-muted max-w-prose">
         <span class="axis-A font-semibold">{t(locale, "axis_a")}</span> vs
@@ -38,6 +38,6 @@ const points = countries.map((c) => {
       </svg>
     </div>
 
-    <p class="text-xs text-dim font-mono">R2 stub — DUMMY DATA. No combined axis, ever.</p>
+    <p class="text-xs text-dim font-mono">{t(locale, "page.plot_caption")}</p>
   </section>
 </Base>

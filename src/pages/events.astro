@@ -9,8 +9,9 @@ const events = getEvents().slice().sort((a, b) => (a.date < b.date ? 1 : -1));
 <Base locale={locale} title={t(locale, "page.events_title")} pagePath="/events">
   <section class="space-y-6 max-w-page mx-auto">
     <header class="space-y-2">
-      <p class="font-mono text-xs uppercase tracking-[0.25em] text-accent">R5</p>
+      <p class="font-mono text-xs uppercase tracking-[0.25em] text-accent">{t(locale, "page.events_kicker")}</p>
       <h1 class="font-serif text-2xl">{t(locale, "page.events_title")}</h1>
+      <p class="text-xs text-dim font-mono">{t(locale, "page.events_direction_legend")}</p>
     </header>
     <ol class="space-y-4">
       {events.map((e) => (
@@ -20,8 +21,15 @@ const events = getEvents().slice().sort((a, b) => (a.date < b.date ? 1 : -1));
             <span>{e.date}</span>
             <span>·</span>
             <span class={`axis-${e.axis}`}>{e.country} · {e.axis}/{e.indicator_id}</span>
-            <span>·</span>
-            <span class="text-muted">{e.direction === "+" ? "↑" : e.direction === "-" ? "↓" : "·"}</span>
+            {e.direction !== "0" && (
+              <span aria-hidden="true">·</span>
+            )}
+            {e.direction !== "0" && (
+              <span class="text-muted"
+                    aria-label={e.direction === "+" ? "score en hausse" : "score en baisse"}>
+                {e.direction === "+" ? "↑" : "↓"}
+              </span>
+            )}
           </div>
           <div class="font-serif text-lg text-text">{e.title_fr}</div>
           <div class="text-sm text-muted mt-1">{e.description_fr}</div>
@@ -30,6 +38,5 @@ const events = getEvents().slice().sort((a, b) => (a.date < b.date ? 1 : -1));
         </li>
       ))}
     </ol>
-    <p class="text-xs text-dim font-mono">R5 stub.</p>
   </section>
 </Base>
