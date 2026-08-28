@@ -16,7 +16,7 @@ const events = getEvents().slice().sort((a, b) => (a.date < b.date ? 1 : -1));
     <ol class="space-y-4">
       {events.map((e) => (
         <li class="bg-surface border-l-4 pl-4 pr-4 py-3 rounded-r-md transition-colors hover:bg-surface2"
-            style={`--axis-color: ${e.axis === "A" ? "rgb(107 142 255)" : "rgb(255 185 74)"}; border-color: var(--axis-color);`}>
+            style={`border-color: rgb(var(${e.axis === "A" ? "--c-axis-a" : "--c-axis-b"}));`}>
           <div class="text-xs font-mono text-dim flex items-center gap-2 mb-1">
             <span>{e.date}</span>
             <span>·</span>

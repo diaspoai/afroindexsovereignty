@@ -1,0 +1,73 @@
+---
+/**
+ * Full 12-state roster (R3 coverage honesty): scored states render rich
+ * trajectory cards; unscored states render dimmed institutional-fact cards
+ * (name, zone, currency only — never a score). Gaps stay gaps (NN#9).
+ *
+ * Unscored-state facts come from the map dataset (_africa-paths.json),
+ * the same institutional source ADR 0005 relies on. FR display names are
+ * UI copy, not datapoints.
+ */
+import type { Locale } from "@site/lib/i18n";
+import { localePath } from "@site/lib/i18n";
+import { getCountries } from "@site/lib/data";
+import MiniTrajectory from "@site/components/landing/MiniTrajectory.astro";
+import paths from "@site/components/landing/_africa-paths.json";
+
+interface Props { locale: Locale; }
+const { locale } = Astro.props;
+const fr = locale === "fr";
+
+const NAME_FR: Record<string, string> = {
+  TCD: "Tchad", SEN: "Sénégal", MLI: "Mali", BEN: "Bénin", NER: "Niger",
+  CMR: "Cameroun", TGO: "Togo", CIV: "Côte d'Ivoire", BFA: "Burkina Faso",
+  CAF: "République centrafricaine", COG: "République du Congo", GAB: "Gabon",
+};
+
+const scored = getCountries();
+const scoredIso = new Set(scored.map((c) => c.iso3));
+const upcoming = paths.cfaCountries
+  .filter((c) => !scoredIso.has(c.iso3))
+  .map((c) => ({ ...c, displayName: fr ? (NAME_FR[c.iso3] ?? c.name) : c.name }))
+  .sort((a, b) => a.displayName.localeCompare(b.displayName, locale));
+
+const scoredTitle = fr
+  ? `États scorés · ${scored.length} / 12`
+  : `Scored states · ${scored.length} / 12`;
+const upcomingTitle = fr
+  ? `À venir · ${upcoming.length} / 12`
+  : `Upcoming · ${upcoming.length} / 12`;
+const upcomingNote = fr
+  ? "Données non publiées — aucun score n'existe encore pour ces États. Faits institutionnels seulement."
+  : "No data published — no score exists yet for these states. Institutional facts only.";
+const upcomingBadge = fr ? "À VENIR" : "UPCOMING";
+---
+
+<div class="space-y-10">
+  <section class="space-y-4" aria-label={scoredTitle}>
+    <h2 class="font-serif text-xl">{scoredTitle}</h2>
+    <div class="grid md:grid-cols-2 gap-4">
+      {scored.map((c) => (
+        <MiniTrajectory locale={locale} iso3={c.iso3} nameFR={c.name_fr} nameEN={c.name_en} />
+      ))}
+    </div>
+  </section>
+
+  <section class="space-y-4" aria-label={upcomingTitle}>
+    <header class="space-y-1">
+      <h2 class="font-serif text-xl text-muted">{upcomingTitle}</h2>
+      <p class="text-xs text-dim max-w-prose">{upcomingNote}</p>
+    </header>
+    <ul class="grid sm:grid-cols-2 lg:grid-cols-3 gap-3">
+      {upcoming.map((c) => (
+        <li class="bg-surface/60 border border-border border-dashed p-4 rounded-md">
+          <div class="flex items-baseline justify-between gap-3">
+            <span class="font-serif text-base text-muted">{c.displayName}</span>
+            <span class="font-mono text-xs text-dim uppercase tracking-widest">{upcomingBadge}</span>
+          </div>
+          <p class="font-mono text-xs text-dim mt-2">{c.iso3} · {c.zone} · {c.currency}</p>
+        </li>
+      ))}
+    </ul>
+  </section>
+</div>

@@ -55,12 +55,18 @@ const traj = getTrajectory(country.iso3);
             {scores.map((s) => {
               const ind = indicators.find((i) => i.id === s.indicator_id);
               const yr = s.kind === "annual" ? s.year : s.effective_year;
+              const lvl = ind && ind.anchor.kind === "ordinal"
+                ? ind.anchor.levels.find((l) => String(l.raw) === String(s.raw_value))
+                : undefined;
               return (
                 <tr class="border-b border-border last:border-b-0 align-top hover:bg-surface2 transition-colors">
                   <td class="font-mono py-3 px-3"><span class={`axis-${s.axis}`}>{s.indicator_id}</span></td>
                   <td class="px-3 text-text">{ind?.name_fr}</td>
                   <td class="font-mono px-3 text-muted">{yr}{s.kind==="step" && "+"}</td>
-                  <td class="font-mono px-3 text-muted">{String(s.raw_value)}</td>
+                  <td class="font-mono px-3 text-muted">
+                    {String(s.raw_value)}
+                    {lvl && <span class="block font-sans text-xs text-dim mt-0.5">{lvl.label_fr}</span>}
+                  </td>
                   <td class="font-mono px-3 text-text">{s.normalized_score}</td>
                   <td class="text-xs px-3">
                     <a class="text-axisA hover:underline focus-visible:underline" href={s.source_url} rel="noreferrer">{s.source_date}</a>

@@ -86,6 +86,14 @@ h1, h2, h3 {
 .axis-A { color: rgb(var(--c-axis-a)); }
 .axis-B { color: rgb(var(--c-axis-b)); }
 
+/* SVG token utilities — no raw hex/rgb inside components */
+.stroke-axis-a { stroke: rgb(var(--c-axis-a)); }
+.stroke-axis-b { stroke: rgb(var(--c-axis-b)); }
+.stroke-accent-t { stroke: rgb(var(--c-accent)); }
+.stroke-muted-t { stroke: rgb(var(--c-text-muted)); }
+.fill-dim-t { fill: rgb(var(--c-text-dim)); }
+.fill-text-t { fill: rgb(var(--c-text)); }
+
 /* ── Trajectory rendering — gaps stay gaps (non-negotiable #9) ── */
 .trajectory-gap      { stroke-dasharray: 2 4; opacity: 0.35; }
 .trajectory-baseline { stroke: rgb(var(--c-accent)); stroke-dasharray: 4 4; stroke-width: 1; }

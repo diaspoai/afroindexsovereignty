@@ -52,19 +52,19 @@ const baselineTick = xFor(traj.independence_year);
   </p>
 
   <svg viewBox={`0 0 ${W} ${H}`} class="w-full h-auto" role="img" aria-label={`${name} trajectory ${traj.independence_year}–${traj.current_year}`}>
-    <line x1={baselineTick} y1={PAD_T} x2={baselineTick} y2={H - PAD_B} stroke="rgb(255 92 92)" stroke-width="1" stroke-dasharray="2 2" />
-    <line x1={PAD_L} y1={yFor(50)} x2={W - PAD_R} y2={yFor(50)} stroke="rgb(160 160 174)" stroke-width="0.5" stroke-dasharray="1 4" opacity="0.4" />
+    <line x1={baselineTick} y1={PAD_T} x2={baselineTick} y2={H - PAD_B} class="stroke-accent-t" stroke-width="1" stroke-dasharray="2 2" />
+    <line x1={PAD_L} y1={yFor(50)} x2={W - PAD_R} y2={yFor(50)} class="stroke-muted-t" stroke-width="0.5" stroke-dasharray="1 4" opacity="0.4" />
 
-    <path d={pathFor("axis_a")} fill="none" stroke="rgb(107 142 255)" stroke-width="1.75" data-axis="A" />
-    <path d={pathFor("axis_b")} fill="none" stroke="rgb(255 185 74)" stroke-width="1.75" data-axis="B" />
+    <path d={pathFor("axis_a")} fill="none" class="stroke-axis-a" stroke-width="1.75" data-axis="A" />
+    <path d={pathFor("axis_b")} fill="none" class="stroke-axis-b" stroke-width="1.75" data-axis="B" />
 
     {stepMarkers.map((s) => (
       <line x1={xFor(s.year)} y1={PAD_T - 3} x2={xFor(s.year)} y2={PAD_T + 4}
-            stroke={s.axis === "A" ? "rgb(107 142 255)" : "rgb(255 185 74)"} stroke-width="1.5" />
+            class={s.axis === "A" ? "stroke-axis-a" : "stroke-axis-b"} stroke-width="1.5" />
     ))}
 
-    <text x={PAD_L} y={H - 4} font-family="JetBrains Mono, monospace" font-size="10" fill="rgb(107 107 122)">{traj.independence_year}</text>
-    <text x={W - PAD_R} y={H - 4} text-anchor="end" font-family="JetBrains Mono, monospace" font-size="10" fill="rgb(107 107 122)">{traj.current_year}</text>
+    <text x={PAD_L} y={H - 4} font-family="JetBrains Mono, monospace" font-size="10" class="fill-dim-t">{traj.independence_year}</text>
+    <text x={W - PAD_R} y={H - 4} text-anchor="end" font-family="JetBrains Mono, monospace" font-size="10" class="fill-dim-t">{traj.current_year}</text>
   </svg>
 
   <div class="flex items-center gap-4 mt-2 text-xs font-mono">

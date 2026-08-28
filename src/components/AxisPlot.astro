@@ -1,0 +1,116 @@
+---
+/**
+ * Axis A × Axis B scatter — two separate scores crossed, never fused (NN#1).
+ * Position is the latest scored year per country; countries missing either
+ * axis score that year are listed below the plot, not plotted (gaps stay gaps).
+ */
+import type { Locale } from "@site/lib/i18n";
+import { t } from "@site/lib/i18n";
+import { getCountries, getTrajectory } from "@site/lib/data";
+
+interface Props { locale: Locale; }
+const { locale } = Astro.props;
+const fr = locale === "fr";
+
+const countries = getCountries();
+const points = countries.map((c) => {
+  const traj = getTrajectory(c.iso3);
+  const last = traj.years[traj.years.length - 1];
+  return {
+    iso3: c.iso3,
+    name: fr ? c.name_fr : c.name_en,
+    year: last.year,
+    a: last.axis_a.score,
+    b: last.axis_b.score,
+  };
+});
+const plotted = points.filter((p) => p.a !== null && p.b !== null);
+const unplotted = points.filter((p) => p.a === null || p.b === null);
+const latestYear = plotted.length ? Math.max(...plotted.map((p) => p.year)) : null;
+
+// Geometry — inner 0–100 square with margins for ticks + axis titles
+const ML = 52, MR = 20, MT = 20, MB = 52;
+const INNER = 520;
+const W = ML + INNER + MR, H = MT + INNER + MB;
+const xFor = (a: number) => ML + (a / 100) * INNER;
+const yFor = (b: number) => MT + INNER - (b / 100) * INNER;
+const ticks = [0, 25, 50, 75, 100];
+
+const axisALabel = `${fr ? "Axe A" : "Axis A"} · ${t(locale, "axis_a")} →`;
+const axisBLabel = `↑ ${fr ? "Axe B" : "Axis B"} · ${t(locale, "axis_b")}`;
+const yearNote = latestYear === null
+  ? ""
+  : fr
+    ? `Position = dernière année scorée (${latestYear}). Deux lectures séparées — jamais une moyenne.`
+    : `Position = latest scored year (${latestYear}). Two separate readings — never an average.`;
+---
+
+<figure class="space-y-3">
+  <div class="bg-surface border border-border rounded-md p-4 sm:p-6">
+    <svg viewBox={`0 0 ${W} ${H}`} class="w-full max-w-3xl mx-auto block" role="img"
+         aria-label={t(locale, "page.plot_title")}>
+      {/* Gridlines + ticks */}
+      {ticks.map((v) => (
+        <g>
+          <line x1={xFor(v)} y1={MT} x2={xFor(v)} y2={MT + INNER}
+                class="stroke-muted-t" stroke-width={v === 50 ? 0.8 : 0.4}
+                stroke-dasharray={v === 50 ? "4 4" : "1 5"} opacity={v === 50 ? 0.5 : 0.3} />
+          <line x1={ML} y1={yFor(v)} x2={ML + INNER} y2={yFor(v)}
+                class="stroke-muted-t" stroke-width={v === 50 ? 0.8 : 0.4}
+                stroke-dasharray={v === 50 ? "4 4" : "1 5"} opacity={v === 50 ? 0.5 : 0.3} />
+          <text x={xFor(v)} y={MT + INNER + 18} text-anchor="middle"
+                font-family="JetBrains Mono, monospace" font-size="11" class="fill-dim-t">{v}</text>
+          <text x={ML - 10} y={yFor(v) + 4} text-anchor="end"
+                font-family="JetBrains Mono, monospace" font-size="11" class="fill-dim-t">{v}</text>
+        </g>
+      ))}
+
+      {/* Frame */}
+      <rect x={ML} y={MT} width={INNER} height={INNER} fill="none"
+            class="stroke-muted-t" stroke-width="0.6" opacity="0.5" />
+
+      {/* Quadrant glosses — per-axis language only, no fused verdicts */}
+      <text x={ML + 10} y={MT + 18} font-size="11" font-style="italic" class="fill-dim-t" opacity="0.8">
+        {fr ? "A bas · B haut" : "A low · B high"}
+      </text>
+      <text x={ML + INNER - 10} y={MT + 18} text-anchor="end" font-size="11" font-style="italic" class="fill-dim-t" opacity="0.8">
+        {fr ? "A haut · B haut" : "A high · B high"}
+      </text>
+      <text x={ML + 10} y={MT + INNER - 10} font-size="11" font-style="italic" class="fill-dim-t" opacity="0.8">
+        {fr ? "A bas · B bas" : "A low · B low"}
+      </text>
+      <text x={ML + INNER - 10} y={MT + INNER - 10} text-anchor="end" font-size="11" font-style="italic" class="fill-dim-t" opacity="0.8">
+        {fr ? "A haut · B bas" : "A high · B low"}
+      </text>
+
+      {/* Axis titles */}
+      <text x={ML + INNER} y={H - 14} text-anchor="end"
+            font-family="JetBrains Mono, monospace" font-size="12"
+            style="fill: rgb(var(--c-axis-a));">{axisALabel}</text>
+      <text x={14} y={MT - 6} font-family="JetBrains Mono, monospace" font-size="12"
+            style="fill: rgb(var(--c-axis-b));">{axisBLabel}</text>
+
+      {/* Points */}
+      {plotted.map((p) => (
+        <g tabindex="0" class="focus:outline-none">
+          <title>{`${p.name} — A ${p.a} · B ${p.b} (${p.year})`}</title>
+          <circle cx={xFor(p.a!)} cy={yFor(p.b!)} r="7" class="fill-text-t" opacity="0.9" />
+          <text x={xFor(p.a!) + 12} y={yFor(p.b!) + 4}
+                font-family="JetBrains Mono, monospace" font-size="12"
+                class="fill-text-t">{p.iso3}</text>
+        </g>
+      ))}
+    </svg>
+  </div>
+
+  <figcaption class="text-xs text-dim font-mono space-y-1">
+    {yearNote && <p>{yearNote}</p>}
+    {unplotted.length > 0 && (
+      <p>
+        {fr ? "Non tracés (score manquant sur un axe) : " : "Not plotted (score missing on one axis): "}
+        {unplotted.map((p) => p.iso3).join(", ")}
+      </p>
+    )}
+    <p>{t(locale, "page.plot_caption")}</p>
+  </figcaption>
+</figure>

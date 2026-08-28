@@ -1,15 +1,9 @@
 ---
 import Base from "@site/layouts/Base.astro";
-import { getCountries, getTrajectory } from "@site/lib/data";
+import AxisPlot from "@site/components/AxisPlot.astro";
 import { t } from "@site/lib/i18n";
 
 const locale = "fr" as const;
-const countries = getCountries();
-const points = countries.map((c) => {
-  const traj = getTrajectory(c.iso3);
-  const last = traj.years[traj.years.length - 1];
-  return { iso3: c.iso3, name: c.name_fr, a: last.axis_a.score, b: last.axis_b.score };
-});
 ---
 <Base locale={locale} title={t(locale, "page.plot_title")} pagePath="/plot">
   <section class="space-y-6 max-w-page mx-auto">
@@ -23,21 +17,6 @@ const points = countries.map((c) => {
       </p>
     </header>
 
-    <div class="bg-surface border border-border rounded-md p-4 inline-block">
-      <svg viewBox="0 0 400 400" class="w-full max-w-md" role="img" aria-label={t(locale, "page.plot_title")}>
-        <line x1="0" y1="200" x2="400" y2="200" stroke="rgb(42 45 58)" stroke-width="0.5" />
-        <line x1="200" y1="0" x2="200" y2="400" stroke="rgb(42 45 58)" stroke-width="0.5" />
-        <text x="395" y="195" text-anchor="end" font-size="10" fill="rgb(107 142 255)">A→</text>
-        <text x="205" y="12"  font-size="10" fill="rgb(255 185 74)">B↑</text>
-        {points.map((p) => p.a !== null && p.b !== null && (
-          <g>
-            <circle cx={4 + p.a * 3.92} cy={400 - (4 + p.b * 3.92)} r="6" fill="rgb(242 238 229)" opacity="0.85" />
-            <text x={4 + p.a * 3.92 + 9} y={400 - (4 + p.b * 3.92) + 3} font-size="9" font-family="monospace" fill="rgb(160 160 174)">{p.iso3}</text>
-          </g>
-        ))}
-      </svg>
-    </div>
-
-    <p class="text-xs text-dim font-mono">{t(locale, "page.plot_caption")}</p>
+    <AxisPlot locale={locale} />
   </section>
 </Base>

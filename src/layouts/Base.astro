@@ -19,10 +19,16 @@ const isDummy = methodology.mode === "dummy";
     <meta name="theme-color" content="#0A0B10" />
     <title>{title} — {t(locale, "site_title")}</title>
     <meta name="description" content={t(locale, "site_subtitle")} />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link rel="stylesheet"
-          href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={`${title} — ${t(locale, "site_title")}`} />
+    <meta property="og:description" content={t(locale, "site_subtitle")} />
+    <meta property="og:locale" content={locale === "fr" ? "fr_FR" : "en_US"} />
+    <meta name="twitter:card" content="summary" />
+    {/* Self-hosted variable fonts — no third-party requests (privacy posture) */}
+    <link rel="preload" href="/fonts/Inter.var.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/CormorantGaramond.var.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="/fonts/fonts.css" />
   </head>
   <body class="min-h-screen flex flex-col bg-bg text-text">
     <a href="#main" class="skip-link">{locale === "fr" ? "Aller au contenu" : "Skip to content"}</a>
@@ -35,28 +41,40 @@ const isDummy = methodology.mode === "dummy";
     )}
 
     <header class="border-b border-border bg-bg/95 backdrop-blur sticky top-0 z-30">
-      <div class="max-w-page mx-auto px-4 lg:px-6 py-4 flex items-center justify-between gap-4 flex-wrap">
-        <a href={localePath(locale, "/")} class="flex flex-col leading-tight group">
-          <span class="font-serif text-lg group-hover:text-axisA transition-colors">{t(locale, "site_title")}</span>
-          <span class="text-xs text-dim hidden sm:block">{t(locale, "site_subtitle")}</span>
+      <div class="max-w-page mx-auto px-4 lg:px-6 py-2.5 flex items-center gap-4">
+        <a href={localePath(locale, "/")} class="group shrink-0" title={t(locale, "site_subtitle")}>
+          <span class="font-serif text-lg group-hover:text-axisA transition-colors whitespace-nowrap sm:hidden">IAFS</span>
+          <span class="font-serif text-lg group-hover:text-axisA transition-colors whitespace-nowrap hidden sm:inline">{t(locale, "site_title")}</span>
         </a>
-        <nav aria-label="primary" class="flex flex-wrap items-center gap-1 text-sm">
+        <nav aria-label="primary"
+             class="flex items-center gap-1 text-sm ml-auto overflow-x-auto whitespace-nowrap [-webkit-overflow-scrolling:touch] [scrollbar-width:none]">
           {[
             { href: "/",            label: t(locale, "nav.map") },
             { href: "/plot",        label: t(locale, "nav.plot") },
-            { href: "/countries",   label: t(locale, "nav.countries") },
+            { href: "/countries",   label: t(locale, "nav.countries"), prefix: "/countr" },
             { href: "/events",      label: t(locale, "nav.events") },
             { href: "/methodology", label: t(locale, "nav.methodology") },
             { href: "/download",    label: t(locale, "nav.download") },
-          ].map((item) => (
-            <a href={localePath(locale, item.href)}
-               class="px-3 py-1.5 rounded-md text-muted hover:text-text hover:bg-surface transition-colors">
-              {item.label}
-            </a>
-          ))}
+          ].map((item) => {
+            const active = item.href === "/"
+              ? pagePath === "/"
+              : pagePath.startsWith(item.prefix ?? item.href);
+            return (
+              <a href={localePath(locale, item.href)}
+                 aria-current={active ? "page" : undefined}
+                 class:list={[
+                   "px-3 py-1.5 rounded-md transition-colors border-b-2",
+                   active
+                     ? "text-text border-accent"
+                     : "text-muted border-transparent hover:text-text hover:bg-surface",
+                 ]}>
+                {item.label}
+              </a>
+            );
+          })}
           <a href={localePath(other, pagePath)}
              aria-label={t(locale, "lang_switch_label")}
-             class="ml-2 font-mono text-xs border border-border px-3 py-1.5 rounded-md text-muted hover:text-text hover:border-text transition-colors">
+             class="ml-2 shrink-0 font-mono text-xs border border-border px-3 py-1.5 rounded-md text-muted hover:text-text hover:border-text transition-colors">
             {t(locale, "lang_switch")}
           </a>
         </nav>
