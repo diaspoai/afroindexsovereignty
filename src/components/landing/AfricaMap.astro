@@ -31,7 +31,7 @@ const { locale } = Astro.props;
 const fr = locale === "fr";
 const dataForthcoming = fr ? "Données à venir" : "Data forthcoming";
 const dismissLabel    = fr ? "Désélectionner" : "Dismiss";
-const hintLabel       = fr ? "Survoler un État pour en savoir plus" : "Hover any state for details";
+const hintLabel       = fr ? "Survolez ou touchez un État pour en savoir plus" : "Hover or tap any state for details";
 
 const cfaStates  = paths.cfaCountries;
 const uemoaCount = cfaStates.filter((c) => c.zone === "UEMOA").length;
